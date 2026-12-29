@@ -14,21 +14,6 @@
 
 ---
 
-## 🚀 Clone Source Code
-
-```bash
-git clone https://github.com/songhai-yeanlang/TG-Sender.git
-cd TG-Sender
-```
-
----
-
-## 👨‍💻 Author
-
-Developed by **[Songhai Yeanlang](https://github.com/songhai-yeanlang)** ([Telegram](https://t.me/songhai_yeanlang)).
-
----
-
 ## 📄 License
 
 This project is open-source and available under the [MIT License](LICENSE).
