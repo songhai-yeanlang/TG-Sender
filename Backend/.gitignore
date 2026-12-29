@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+npm-debug.log*
+
+# Uploaded runtime files (keep directory structure via .gitkeep)
+uploads/avatars/*
+!uploads/avatars/.gitkeep
+uploads/broadcast/*
+!uploads/broadcast/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
