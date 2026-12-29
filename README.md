@@ -1,105 +1,84 @@
-# ⚙️ Telegram Auto Sender — Backend API
+# Telegram Auto Sender (TG-Sender)
 
-Backend RESTful API and automated background worker for the **Telegram Auto Sender** system. Built with **Node.js**, **Express**, **MySQL**, and **GramJS** (Telegram MTProto client).
+Full-stack **Telegram Auto Sender** platform for managing contacts, broadcasting rich text/image messages via Telegram MTProto (**GramJS**), and scheduling automated message delivery with anti-flood protection.
 
 ---
 
-## 📸 System Previews
+## System Previews
 
 ### 1. Contacts Management
-![Contacts Management](./uploads/screenshots/screencapture-contact-page.png)
-
----
+![Contacts Management](./docs/screenshots/screencapture-contact-page.png)
 
 ### 2. Broadcast & Scheduled Messaging
-![Broadcast Page](./uploads/screenshots/screencapture-broadcast-page.png)
+![Broadcast Page](./docs/screenshots/screencapture-broadcast-page.png)
 
 ---
 
-## 🚀 Key Features
+## Project Structure
 
-- **🤖 Telegram MTProto Integration (GramJS)**: Direct personal account messaging with full MTProto protocol support.
-- **📩 Rich Messaging Support**: Send bulk messages with formatted text and compressed image attachments.
-- **⏰ Scheduled Broadcasts**: Background cron worker (`node-cron`) automatically executes scheduled message jobs.
-- **👥 Contact Normalization**: Automatic phone number formatting (e.g. Cambodian numbers `+855` and international formats).
-- **🛡️ Anti-Flood / Safe Delays**:
-  - Randomized delays (10–25s) between messages to protect accounts against Telegram spam restrictions.
-  - Automatic `FLOOD_WAIT` detection and backoff handler.
-- **📁 Bulk Import**: Parse and import contacts from `.xlsx`, `.xls`, `.csv`, and `.txt` files.
-- **🖼️ Image Optimization**: Automated image compression using [Sharp](https://sharp.pixelplumbing.com/) and WebP conversion.
-- **🔐 Authentication & Security**:
-  - JWT-based admin authentication.
-  - Password hashing with `bcryptjs`.
-  - OTP password reset via email (`nodemailer`).
-  - Request validation using `Joi`.
-
----
-
-## 🛠️ Tech Stack
-
-- **Runtime**: [Node.js](https://nodejs.org/)
-- **Framework**: [Express.js](https://expressjs.com/)
-- **Database**: [MySQL](https://www.mysql.com/) (using `mysql2`)
-- **Telegram Client**: [GramJS (`telegram`)](https://gram.js.org/)
-- **Task Scheduling**: [node-cron](https://github.com/node-cron/node-cron)
-- **Image Processing**: [Sharp](https://sharp.pixelplumbing.com/) & [Multer](https://github.com/expressjs/multer)
-- **Validation**: [Joi](https://joi.dev/)
-- **Mailer**: [Nodemailer](https://nodemailer.com/)
-
----
-
-## ⚙️ Getting Started
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/songhai-yeanlang/telegram-auto-sender-backend.git
-cd telegram-auto-sender-backend
+```text
+TG-Sender/
+├── docs/screenshots/      # Documentation preview images
+├── Backend/               # Node.js + Express + MySQL + GramJS REST API & cron worker
+│   ├── src/
+│   │   ├── app.js
+│   │   ├── config/
+│   │   ├── database/      # schema.sql, migrate.js, migrations/
+│   │   ├── features/      # auth, contacts, broadcast, telegram
+│   │   ├── jobs/          # Scheduled broadcast cron worker
+│   │   ├── middlewares/   # authenticate, rate-limiter, validate, errorHandler, upload/
+│   │   ├── scripts/       # loginTelegram.js
+│   │   └── utils/
+│   ├── tests/
+│   └── uploads/
+└── Frontend/              # Vue 3 + Vite + Pinia + Vue Router + Bootstrap 5 SPA
+    ├── public/
+    ├── src/
+    │   ├── api/           # Axios client & interceptors
+    │   ├── assets/        # styles/ & images/
+    │   ├── components/    # base/, contacts/, broadcast/, settings/
+    │   ├── composables/   # Global toast composable
+    │   ├── layouts/       # AppLayout & AuthLayout
+    │   ├── router/        # Nested lazy-loaded routes & auth guards
+    │   ├── services/      # auth, contacts, broadcast API services
+    │   ├── stores/        # Pinia stores
+    │   ├── utils/
+    │   └── views/         # auth/, contacts/, broadcast/, settings/, NotFoundView
+    └── tests/
 ```
 
-### 2. Install dependencies
+---
+
+## Key Features
+
+- **Telegram MTProto Integration (GramJS):** Direct personal account messaging with phone contact resolution.
+- **Rich & Scheduled Broadcasts:** Send formatted text and image attachments immediately or schedule via `node-cron`.
+- **Anti-Flood Protection:** Randomized delays (10–25s), automatic `FLOOD_WAIT` backoff, and `PEER_FLOOD` safety halt.
+- **Bulk Contact Import:** Parse `.xlsx`, `.xls`, `.csv`, and `.txt` files with automatic phone number normalization (`+855` & international).
+- **Admin Authentication & Profile:** JWT auth, rate-limited login/OTP flows, email OTP password reset (`nodemailer`), and WebP avatar compression (`sharp`).
+
+---
+
+## Getting Started
+
+### 1. Backend Setup
 ```bash
+cd Backend
 npm install
+cp .env.example .env
 ```
-
-### 3. Environment Configuration
-Create a `.env` file based on `.env.example`:
-```env
-PORT=4000
-
-# Database
-DB_HOST=127.0.0.1
-DB_USER=your_db_user
-DB_PASSWORD=your_db_password
-DB_NAME=telegram-auto-sender
-
-# Authentication & Mail
-JWT_SECRET=your_jwt_secret_key
-MAIL_USER=your_email@gmail.com
-MAIL_PASS=your_email_app_password
-
-# Telegram MTProto Credentials
-API_ID=your_telegram_api_id
-API_HASH=your_telegram_api_hash
-SESSION_STRING=your_saved_telegram_session_string
-```
-
-### 4. Telegram Account Login (One-time Setup)
-To generate your `SESSION_STRING` for your Telegram account, run:
+Edit `Backend/.env` with your MySQL, JWT, Gmail App Password, and Telegram API credentials, then initialize the database and Telegram session:
 ```bash
-node src/script/loginTelegram.js
-```
-Follow the interactive prompts to enter your phone number, 2FA password (if enabled), and Telegram OTP. The script will automatically update your `SESSION_STRING` in `.env`.
-
-### 5. Run the Server
-```bash
-# Development mode
+npm run migrate
+npm run login
 npm run dev
-
-# Production mode
-npm start
 ```
 
----
-
-## 📄 License
-This project is open-source and available under the [MIT License](LICENSE).
+### 2. Frontend Setup
+```bash
+cd Frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+Ensure `VITE_API_BASE_URL` in `Frontend/.env` matches your Backend port (e.g. `http://localhost:4000/api`).
